@@ -1,410 +1,276 @@
-# 🌆 UIIP — Urban Intelligence Infrastructure Platform
+# UIIP – Round 3 Implementation
+## Infrastructure Capacity & Utilization Monitoring
 
-### A City-Scale Geospatial Intelligence System for Monitoring, Detecting, Predicting, and Simulating Urban Infrastructure Risk
+This document describes the **Round 3 implementation** of the **Urban Intelligence Infrastructure Platform (UIIP)** developed for the hackathon.
 
----
+Round 3 focuses on **monitoring how city infrastructure resources are used relative to their intended capacity** and detecting situations such as:
 
-## 🏙️ Overview
+- Underutilization
+- Optimal usage
+- Infrastructure congestion
+- Infrastructure overload
 
-Modern cities operate in a **reactive infrastructure model** — problems are fixed **after failure occurs**.
-
-Bridges collapse.  
-Street lights fail.  
-Road networks degrade.
-
-Most systems only **visualize infrastructure data**.
-
-**UIIP changes that paradigm.**
-
-UIIP (Urban Intelligence Infrastructure Platform) is a **city-scale geospatial digital twin** that transforms infrastructure data into an **intelligence system capable of monitoring, anomaly detection, predictive analytics, and infrastructure simulation.**
-
-Instead of reacting to failures, cities can now:
-
-Monitor → Detect → Predict → Simulate → Prevent
-
-
-All directly inside the browser.
+The system aggregates telemetry signals from infrastructure assets and visualizes capacity conditions across city zones using a geospatial digital twin interface.
 
 ---
 
-# 🚀 Core Capabilities
+# Objective
 
-### 🗺️ Geospatial Infrastructure Intelligence
-Visualize thousands of infrastructure assets across the city using a **high-performance viewport-based map engine.**
+The goal of Round 3 was to build a system capable of:
 
-### ❤️ Infrastructure Health Engine
-Evaluate asset condition using rule-based scoring models.
+- Measuring infrastructure load using sensor telemetry
+- Identifying congestion and overload conditions
+- Aggregating asset utilization into zone-level analytics
+- Visualizing infrastructure capacity on a geospatial map
 
-### ⚠️ Anomaly Detection Engine
-Detect abnormal infrastructure patterns such as:
-
-- overdue inspections
-- clusters of critical assets
-- high-risk infrastructure zones
-
-### 🔮 Failure Prediction Engine
-Forecast future infrastructure failures with probabilistic risk scoring.
-
-### 🌐 Digital Twin Simulation
-Simulate infrastructure degradation and disaster propagation across the city.
-
-### 📜 Infrastructure Audit Tracking
-Track asset lifecycle history including creation, updates, inspections, and repairs.
+This allows city operators to **detect infrastructure stress patterns in real time**.
 
 ---
 
-# 🧠 Intelligence Architecture
+# System Architecture
 
-UIIP is structured as a **layered infrastructure intelligence pipeline**.
+The capacity monitoring system operates across three main layers.
 
+## 1. Data Layer
 
-Infrastructure Dataset
-      ↓
-Viewport Asset Engine
-      ↓
-Health Engine
-      ↓
-Anomaly Detection Engine
-      ↓
-Prediction Engine
-      ↓
-Digital Twin Simulation
+Infrastructure metadata and telemetry readings are stored in **Supabase PostgreSQL**.
 
+Primary tables used:
 
-
-Each layer transforms raw infrastructure data into **higher-level intelligence**.
-
-| Layer | Purpose |
+| Table | Purpose |
 |------|--------|
-| Health Engine | Evaluates asset condition |
-| Anomaly Engine | Detects abnormal infrastructure behavior |
-| Prediction Engine | Forecasts future asset failure |
-| Digital Twin | Simulates infrastructure system dynamics |
+| infrastructure_assets | Static infrastructure asset metadata |
+| asset_telemetry | Simulated sensor telemetry |
+| zones | Infrastructure zones across the city |
 
 ---
 
-# 🏗️ System Architecture
+## 2. Analytics Layer
 
-Frontend (React Digital Twin UI)
-      ↓
-Viewport Intelligence Engine
-      ↓
-Health & Anomaly Analytics
-      ↓
-Prediction Engine
-      ↓
-Simulation Engine
-      ↓
-Supabase Backend (PostgreSQL)
+All capacity analytics are computed inside the database using **SQL analytical views**.
 
+Key views introduced for Round 3:
 
+| View | Purpose |
+|-----|--------|
+| infrastructure_asset_utilization | Computes asset capacity utilization |
+| zone_utilization_view | Aggregates zone-level congestion |
 
-UIIP runs **entirely in the browser**, enabling real-time analysis without heavy backend computation.
+This ensures that **capacity analytics run inside the database**, keeping the frontend lightweight and scalable.
 
 ---
 
-# ⚡ Performance Architecture
+## 3. Visualization Layer
 
-Large geospatial datasets normally slow down browser rendering.
+Infrastructure utilization is visualized using a geospatial digital twin built with:
 
-UIIP solves this using **Viewport Intelligence Loading**.
+- React
+- TypeScript
+- Vite
+- React Leaflet
 
-Instead of loading the entire city:
-
-Load only assets inside the visible map viewport
-
-
-
-Benefits:
-
-- smooth map interaction
-- scalable to thousands of assets
-- minimal network overhead
-
-Rendering uses:
-
-- Canvas-based map layers
-- Spatial clustering
-- Debounced analytics engines
+The map displays **zone capacity using color-coded overlays**.
 
 ---
 
-# 🗺️ Platform Features
+# Telemetry Simulation
 
-## Digital Twin Map
+Because real IoT infrastructure sensors were unavailable, a **telemetry simulator** was implemented.
 
-A geospatial command center displaying:
+The simulator runs every **10 seconds** and updates telemetry values for randomly selected assets.
 
-- infrastructure assets
-- health indicators
-- anomaly signals
-- prediction alerts
+Simulated telemetry signals:
 
----
+| Metric | Description |
+|------|-------------|
+| temperature | Thermal load indicator |
+| vibration | Structural stress indicator |
+| pressure | Infrastructure throughput indicator |
 
-## Infrastructure Health Engine
+Typical simulated ranges:
 
-Each asset receives a **dynamic health score (0-100)** based on:
-
-- inspection delay
-- asset age
-- operational status
-
-Health categories:
-
-| Score | Status |
+| Metric | Range |
 |------|------|
-| 80-100 | Healthy |
-| 50-79 | Warning |
-| 0-49 | Critical |
+| temperature | 30 – 95 °C |
+| vibration | 0 – 12 Hz |
+| pressure | 60 – 140 PSI |
 
 ---
 
-## Infrastructure Anomaly Detection
+# Asset Utilization Model
 
-Detect abnormal patterns in infrastructure operations.
+Telemetry signals are normalized into **utilization metrics**.
 
-Examples:
-Inspection overdue
-Critical asset clusters
-High risk zones
+### Temperature Utilization
 
 
-The anomaly engine continuously evaluates **visible assets in the viewport**.
-
----
-
-## Prediction Engine
-
-Predicts future asset failures using risk modeling.
-
-Example:
-Bridge Asset — Risk 5.8 / 10
-Forecast: Structural Degradation
-Prediction Horizon: 3 Months
-Confidence: 81%
-
----
-
-## Digital Twin Simulation
-
-Simulates cascading infrastructure failures.
-
-Example scenario:
-
-Bridge collapse
-      ↓
-Traffic rerouting
-      ↓
-Road network overload
-      ↓
-Infrastructure degradation
+temp_util = (temperature - 30) / 50
 
 
-
-This enables planners to evaluate **impact scenarios before disasters occur**.
-
----
-
-# 🔐 Role-Based Demo Access
-
-UIIP simulates **municipal infrastructure governance** through role-based access.
-
-| Role | Username | Password |
-|-----|----------|---------|
-| Admin | admin@city.gov | admin123 |
-| Operator | operator@city.gov | operator123 |
-| Viewer | viewer@city.gov | viewer123 |
-
----
-
-# 🛠️ Technology Stack
-
-| Layer | Technology |
-|------|------------|
-| Frontend | React + TypeScript |
-| Build Tool | Vite |
-| Mapping | Leaflet + Canvas Rendering |
-| Backend | Supabase |
-| Database | PostgreSQL |
-| Analytics | SQL Views |
-| Deployment | Vercel |
-
----
-
-# 🗄️ Database Setup
-
-The repository includes SQL scripts required to recreate the backend.
-
-### Setup Steps
-
-1. Create a **Supabase Project**
-2. Open the **SQL Editor**
-3. Execute SQL files in order:
-
-phase2_infrastructure_schema.sql
-phase5_.sql
-phase6_analytics_views.sql
-phase7_.sql
-supabase_setup.sql
+### Vibration Utilization
 
 
-This will configure:
+vib_util = vibration / 10
 
-- infrastructure assets
-- zone datasets
-- analytics views
-- audit logs
-- simulation models
 
----
+### Pressure Utilization
 
-# ⚙️ Environment Configuration
 
-Create `.env`:
-VITE_SUPABASE_URL
-VITE_SUPABASE_ANON_KEY
+pressure_util = (pressure - 60) / 60
 
 
 ---
 
-# ▶️ Running Locally
+# Asset Utilization Score
 
-Install dependencies:
-
-
-npm install
+The three normalized metrics are **summed** to produce a utilization score.
 
 
-Start development server:
+asset_utilization =
+temp_util +
+vib_util +
+pressure_util
 
 
-npm run dev
+Possible range:
 
 
-Application runs at:
-
-
-http://localhost:5173
+0 → idle infrastructure
+3 → extreme infrastructure overload
 
 
 ---
 
-# 📁 Project Structure
+# Asset Capacity Classification
+
+Assets are categorized according to utilization score.
+
+| Utilization | Status |
+|-------------|--------|
+| < 0.8 | UNDERUSED |
+| 0.8 – 1.6 | NORMAL |
+| 1.6 – 2.2 | HIGH_LOAD |
+| > 2.2 | OVERLOADED |
+
+This classification is implemented in the view:
 
 
-UIIP/
-
-│
-
-├── public/
-
-│
-
-├── src/
-
-│ ├── intelligence/
-
-│ │ ├── healthEngine/
-
-│ │ ├── anomalyEngine/
-
-│ │ ├── predictionEngine/
-
-│ │ └── simulationEngine/
-
-│ │
-
-│ ├── features/
-
-│ │ ├── map/
-
-│ │ ├── infrastructure/
-
-│ │ └── simulation/
-
-│
-
-├── database/
-
-│ ├── schema.sql
-
-│ ├── analytics_views.sql
-
-│ └── seed_data.sql
-
-│
-
-├── package.json
-
-├── vite.config.ts
-
-└── README.md
-
+infrastructure_asset_utilization
 
 
 ---
 
-# 📊 Infrastructure Dataset
+# Zone Capacity Aggregation
 
-UIIP currently simulates a city environment with:
+Assets are grouped into **infrastructure zones**.
 
-
-~3000 infrastructure assets
-zone-based spatial distribution
-realistic status classification
-inspection history
+Zone utilization is computed using:
 
 
-Asset categories include:
+avg_utilization = AVG(asset_utilization)
 
-- bridges
-- roads
-- streetlights
-- utilities
-- public infrastructure
+
+This provides a **zone-wide infrastructure stress indicator**.
 
 ---
 
-# 🧭 Future Roadmap
+# Zone Congestion Model
 
-Upcoming intelligence modules include:
+Zones are classified based on their average utilization.
+
+| Avg Utilization | Zone Status |
+|---------------|--------------|
+| < 0.8 | UNDERUTILIZED |
+| 0.8 – 1.6 | HEALTHY |
+| 1.6 – 2.2 | CONGESTED |
+| > 2.2 | OVERLOADED |
+
+This logic is implemented in the SQL view:
 
 
-AI-driven failure prediction
-Multi-city scaling
-Real-time IoT integration
-Maintenance optimization engine
-Scenario comparison dashboard
+zone_utilization_view
 
-
----
-
-# 👨‍💻 Team
-
-**UIIP Development Team**
-
-Tejvir Singh  
-Vanshiak Sharma  
-Amberjeet Singh
 
 ---
 
-# 🏆 Hackathon Context
+# Map Visualization
 
-This project demonstrates how **software-only intelligence systems** can transform infrastructure management.
+Infrastructure capacity is visualized on a geospatial map.
 
-Without requiring physical sensors, UIIP can already:
+Each zone is rendered as a **circle overlay positioned at its centroid**.
 
-- monitor infrastructure
-- detect abnormal conditions
-- predict failures
-- simulate infrastructure collapse
+Circle colors represent capacity status.
 
-This showcases the potential of **data-driven urban infrastructure management**.
+| Status | Color |
+|------|------|
+| UNDERUTILIZED | Blue |
+| HEALTHY | Green |
+| CONGESTED | Orange |
+| OVERLOADED | Red |
+
+This enables operators to quickly identify **infrastructure stress regions**.
 
 ---
 
-# 📄 License
+# Map Mode System
 
-This project was developed for **academic and hackathon purposes**.
+To avoid visualization conflicts between infrastructure health monitoring and capacity monitoring, the map supports **two modes**.
+
+### Operational Mode
+
+Displays infrastructure health markers.
+
+Data source:
+
+
+infrastructure_asset_health
+
+
+### Capacity Mode
+
+Displays infrastructure utilization across zones.
+
+Data source:
+
+
+zone_utilization_view
+
+
+This separation ensures efficient rendering and avoids UI conflicts.
+
+---
+
+# Key Features Implemented in Round 3
+
+- Asset-level infrastructure capacity monitoring
+- Zone-level congestion detection
+- Infrastructure utilization modeling
+- Telemetry-driven analytics
+- Geospatial capacity visualization
+- Map mode switching between operational and capacity views
+
+---
+
+# Impact
+
+The implemented system enables cities to:
+
+- Detect overloaded infrastructure zones
+- Identify underutilized infrastructure assets
+- Predict congestion risk
+- Optimize infrastructure resource allocation
+- Monitor infrastructure utilization in real time
+
+This approach shifts infrastructure management from **reactive maintenance to proactive capacity monitoring**.
+
+---
+
+# Future Improvements
+
+Potential enhancements include:
+
+- Integration with real IoT infrastructure sensors
+- Machine learning models for failure prediction
+- Infrastructure risk heatmaps
+- Automated maintenance prioritization
+- Real-time city-scale digital twin simulation
