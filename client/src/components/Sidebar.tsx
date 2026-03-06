@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Database, AlertTriangle, Map as MapIcon, Settings, Bell } from 'lucide-react';
+import { LayoutDashboard, Database, AlertTriangle, Map as MapIcon, Settings, Bell, Zap } from 'lucide-react';
 
 const Sidebar = () => {
     const menuItems = [
@@ -8,6 +8,7 @@ const Sidebar = () => {
         { icon: Database, label: 'Infrastructure', path: '/infrastructure' },
         { icon: AlertTriangle, label: 'Anomalies', path: '/anomalies' },
         { icon: Bell, label: 'Alerts', path: '/alerts' },
+        { icon: Zap, label: 'Utilization', path: '/utilization' },
         { icon: Settings, label: 'Settings', path: '/settings' },
     ];
 

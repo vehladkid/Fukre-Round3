@@ -11,6 +11,10 @@ export interface Asset {
     temperature: number;
     pressure: number;
     load: number;
+    capacity: number;
+    currentUsage: number;
+    utilization: number;
+    utilizationStatus: "underutilized" | "normal" | "high-load" | "overload";
     healthScore: number;
     healthStatus: "healthy" | "warning" | "critical";
     anomaly: boolean;

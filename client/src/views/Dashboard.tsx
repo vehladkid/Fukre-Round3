@@ -1,4 +1,5 @@
-import { Activity, AlertCircle, Database, ShieldCheck } from 'lucide-react';
+import { useState } from 'react';
+import { Activity, AlertCircle, Database, ShieldCheck, Zap, Gauge, ArrowUpCircle, ArrowDownCircle, Info } from 'lucide-react';
 import { Area, AreaChart, ResponsiveContainer, Tooltip } from 'recharts';
 import AssetMap from '../components/AssetMap';
 import { useStore } from '../store/useStore';
@@ -34,6 +35,8 @@ const sensorData = [
 
 const Dashboard = () => {
     const { assets } = useStore();
+    const [mapViewMode, setMapViewMode] = useState<'health' | 'utilization'>('health');
+    const [showZones, setShowZones] = useState(false);
 
     const activeAnomalies = assets.filter(a => a.anomaly).length;
     const criticalAlerts = assets.filter(a => a.alert).length;
@@ -42,6 +45,13 @@ const Dashboard = () => {
         ? (assets.reduce((sum, a) => sum + a.healthScore, 0) / assets.length).toFixed(1)
         : 0;
 
+    const totalCapacity = assets.reduce((sum, a) => sum + (a.capacity || 0), 0);
+    const avgUtilization = assets.length > 0
+        ? (assets.reduce((sum, a) => sum + (a.utilization || 0), 0) / assets.length).toFixed(1)
+        : 0;
+    const overloadedAssets = assets.filter(a => a.utilizationStatus === 'overload').length;
+    const underutilizedAssets = assets.filter(a => a.utilizationStatus === 'underutilized').length;
+
     return (
         <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <div className="flex justify-between items-end">
@@ -49,9 +59,25 @@ const Dashboard = () => {
                     <h2 className="text-3xl font-bold tracking-tight">System Overview</h2>
                     <p className="text-muted-foreground mt-1 text-sm">Real-time telemetry and structural health analysis.</p>
                 </div>
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-widest">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Live System Normal
+                <div className="flex flex-col items-end gap-3">
+                    <div className="flex bg-white/5 p-1 rounded-xl border border-white/10">
+                        <button
+                            onClick={() => setMapViewMode('health')}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${mapViewMode === 'health' ? 'bg-primary text-white shadow-lg' : 'text-white/40 hover:text-white/70'}`}
+                        >
+                            Structural Health
+                        </button>
+                        <button
+                            onClick={() => setMapViewMode('utilization')}
+                            className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${mapViewMode === 'utilization' ? 'bg-primary text-white shadow-lg' : 'text-white/40 hover:text-white/70'}`}
+                        >
+                            Infrastructure Capacity
+                        </button>
+                    </div>
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase tracking-widest">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                        Live System Normal
+                    </div>
                 </div>
             </div>
 
@@ -63,10 +89,34 @@ const Dashboard = () => {
                 <StatCard title="Critical Alerts" value={criticalAlerts} icon={AlertCircle} trend="up" />
             </div>
 
+            {/* Capacity Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <StatCard title="Total Capacity" value={totalCapacity.toLocaleString()} icon={Zap} trend="up" />
+                <StatCard title="Avg Utilization" value={`${avgUtilization}%`} icon={Gauge} trend="up" />
+                <StatCard title="Overloaded Assets" value={overloadedAssets} icon={ArrowUpCircle} trend="down" />
+                <StatCard title="Underutilized Assets" value={underutilizedAssets} icon={ArrowDownCircle} trend="up" />
+            </div>
+
             {/* Map and Chart Section */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="lg:col-span-2 min-h-[500px]">
-                    <AssetMap assets={assets} />
+                <div className="lg:col-span-2 min-h-[500px] relative">
+                    <div className="absolute top-4 right-4 z-[1000] flex flex-col gap-2 items-end">
+                        <div className="glass-card px-3 py-2 rounded-lg border border-white/10 flex items-center gap-2">
+                            <Info size={14} className="text-primary" />
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-white">
+                                Viewing: {mapViewMode === 'health' ? 'Asset Health' : 'Capacity Utilization'}
+                            </span>
+                        </div>
+                        {mapViewMode === 'utilization' && (
+                            <button
+                                onClick={() => setShowZones(!showZones)}
+                                className={`glass-card px-3 py-2 rounded-lg border transition-all text-[10px] font-bold uppercase tracking-wider ${showZones ? 'border-primary text-primary bg-primary/10' : 'border-white/10 text-white/50'}`}
+                            >
+                                {showZones ? 'Hide Zone Highlights' : 'Show Zone Highlights'}
+                            </button>
+                        )}
+                    </div>
+                    <AssetMap assets={assets} mode={mapViewMode} showZones={showZones} />
                 </div>
                 <div className="glass-card p-6 rounded-2xl flex flex-col">
                     <h3 className="text-lg font-bold mb-6">Recent Alerts</h3>

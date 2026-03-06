@@ -16,6 +16,10 @@ export interface Asset {
     temperature: number;
     pressure: number;
     load: number;
+    capacity: number;
+    currentUsage: number;
+    utilization: number;
+    utilizationStatus: 'underutilized' | 'normal' | 'high-load' | 'overload';
     healthScore: number;
     healthStatus: 'healthy' | 'warning' | 'critical';
     anomaly: boolean;
@@ -23,7 +27,21 @@ export interface Asset {
     timestamp: string;
 }
 
-export type Alert = Asset;
+export interface Alert {
+    id: string;
+    type: 'anomaly' | 'capacity-overload';
+    assetId: string;
+    assetName: string;
+    message: string;
+    utilization?: number;
+    healthStatus?: string;
+    healthScore?: number;
+    timestamp: string;
+    latitude: number;
+    longitude: number;
+    assetType: string;
+}
+
 export type Anomaly = Asset;
 
 export interface HealthStatus {

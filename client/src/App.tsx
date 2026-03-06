@@ -5,6 +5,7 @@ import Infrastructure from './views/Infrastructure';
 import Anomalies from './views/Anomalies';
 import Alerts from './views/Alerts';
 import Settings from './views/Settings';
+import Utilization from './views/Utilization';
 import AssetMap from './components/AssetMap';
 import { useStore } from './store/useStore';
 
@@ -33,6 +34,7 @@ function App() {
           <Route path="/infrastructure" element={<Infrastructure />} />
           <Route path="/anomalies" element={<Anomalies />} />
           <Route path="/alerts" element={<Alerts />} />
+          <Route path="/utilization" element={<Utilization />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
